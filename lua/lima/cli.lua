@@ -12,7 +12,7 @@ M.build = build
 
 --- Run limactl asynchronously. `cb` is called on the main loop with the vim.system result.
 ---@param args string[]
----@param opts? { stdout?: fun(err, data), stderr?: fun(err, data) }
+---@param opts? { stdout?: fun(err, data), stderr?: fun(err, data), cwd?: string }
 ---@param cb fun(res: vim.SystemCompleted)
 function M.run(args, opts, cb)
   opts = opts or {}
@@ -20,6 +20,7 @@ function M.run(args, opts, cb)
     text = true,
     stdout = opts.stdout,
     stderr = opts.stderr,
+    cwd = opts.cwd,
   }, function(res)
     vim.schedule(function()
       cb(res)

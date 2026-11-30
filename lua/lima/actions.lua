@@ -28,7 +28,8 @@ M.changed = changed
 ---@param label string e.g. "Starting"
 ---@param args string[]
 ---@param on_done? fun(ok: boolean)
-local function exec(name, label, args, on_done)
+---@param opts? { cwd?: string } cwd for limactl (default: Neovim's)
+local function exec(name, label, args, on_done, opts)
   if M.pending[name] then
     return notify(("%s is busy (%s)"):format(name, M.pending[name].label:lower()), vim.log.levels.WARN)
   end
@@ -36,17 +37,26 @@ local function exec(name, label, args, on_done)
   log.header(cli.build(args))
   notify(("%s %s…"):format(label, name))
   changed()
-  local stream = log.streamer(function(msg)
+  local last, last_error -- last output line, and last error/fatal message, for the failure notice
+  local stream = log.streamer(function(msg, level)
+    last = msg
+    if level == "error" or level == "fatal" then
+      last_error = msg
+    end
     if M.pending[name] then
       M.pending[name].msg = msg
     end
   end)
-  cli.run(args, { stdout = stream, stderr = stream }, function(res)
+  cli.run(args, { stdout = stream, stderr = stream, cwd = opts and opts.cwd }, function(res)
     M.pending[name] = nil
     if res.code == 0 then
       notify(("%s %s: done"):format(label, name))
     else
-      notify(("%s %s failed (exit %d). See :Lima output"):format(label, name, res.code), vim.log.levels.ERROR)
+      local reason = last_error or last
+      notify(
+        ("%s %s failed%s\n(details: :Lima output)"):format(label, name, reason and (": " .. reason) or (" (exit " .. res.code .. ")")),
+        vim.log.levels.ERROR
+      )
     end
     changed()
     if on_done then
@@ -254,13 +264,14 @@ function M.resources(name)
       local args = { "edit", "--tty=false" }
       vim.list_extend(args, flags)
       table.insert(args, n)
+      -- run from the instance dir: on invalid YAML Lima saves lima.REJECTED.yaml in the cwd
       exec(n, "Editing", args, function(ok)
         if ok and inst.status == "Running" then
           if vim.fn.confirm(("Restart %q to apply %s?"):format(n, table.concat(flags, " ")), "&Yes\n&No", 1) == 1 then
             M.restart(n)
           end
         end
-      end)
+      end, { cwd = cli.instance_dir(n) })
     end, inst)
   end)
 end

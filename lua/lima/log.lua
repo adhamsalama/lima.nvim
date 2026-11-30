@@ -34,9 +34,9 @@ local function pretty(line)
     if rest and not rest:match("^time=") then
       msg = msg .. "  " .. rest
     end
-    return ("[%s] %s"):format(level, msg), msg
+    return ("[%s] %s"):format(level, msg), msg, level
   end
-  return line, nil
+  return line, nil, nil
 end
 
 function M.append(lines)
@@ -57,17 +57,17 @@ function M.header(cmd)
 end
 
 --- Returns a vim.system stdout/stderr handler that streams into the output buffer.
----@param on_msg? fun(msg: string) called with each parsed log message
+---@param on_msg? fun(msg: string, level?: string) called with each non-empty line (the message part for logrus lines)
 function M.streamer(on_msg)
   local partial = ""
   local function flush(lines)
     vim.schedule(function()
       local out = {}
       for _, l in ipairs(lines) do
-        local text, msg = pretty(l)
+        local text, msg, level = pretty(l)
         table.insert(out, text)
-        if msg and on_msg then
-          on_msg(msg)
+        if on_msg and vim.trim(text) ~= "" then
+          on_msg(msg or vim.trim(text), level)
         end
       end
       M.append(out)
