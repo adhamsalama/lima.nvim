@@ -77,6 +77,22 @@ subcommands.clone = {
     return #args <= 1 and instances() or {}
   end,
 }
+subcommands.files = {
+  run = function(args)
+    require("lima.files").open(args[1], args[2])
+  end,
+  complete = function(_, args)
+    return #args <= 1 and instances() or {}
+  end,
+}
+subcommands.copy = {
+  run = function(args)
+    require("lima.files").copy(args)
+  end,
+  complete = function(arglead)
+    return require("lima.files").complete_copy(arglead)
+  end,
+}
 subcommands.rename = {
   run = function(args)
     require("lima.actions").rename(args[1], args[2])
@@ -145,6 +161,23 @@ end, {
     return vim.tbl_filter(function(s)
       return vim.startswith(s, arglead)
     end, spec.complete(arglead, words))
+  end,
+})
+
+-- limafs://<instance>/<path> buffers: files inside a guest (see :Lima files)
+local fs_group = vim.api.nvim_create_augroup("lima_files", { clear = true })
+vim.api.nvim_create_autocmd("BufReadCmd", {
+  group = fs_group,
+  pattern = "limafs://*",
+  callback = function(ev)
+    require("lima.files").read(ev.buf, ev.match)
+  end,
+})
+vim.api.nvim_create_autocmd({ "BufWriteCmd", "FileWriteCmd" }, {
+  group = fs_group,
+  pattern = "limafs://*",
+  callback = function(ev)
+    require("lima.files").write(ev.buf, ev.match)
   end,
 })
 

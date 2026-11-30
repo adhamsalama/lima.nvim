@@ -74,6 +74,7 @@ local help_lines = {
   { "M", "change CPUs/memory/disk" },
   { "C", "clone" },
   { "F", "factory reset" },
+  { "f", "browse files" },
   { "R", "refresh" },
   { "q", "close" },
 }
@@ -359,6 +360,13 @@ local handlers = {
     if n then
       actions.factory_reset(n)
     end
+  end,
+  files = function(n)
+    if not n then
+      return
+    end
+    M.close()
+    require("lima.files").open(n)
   end,
   images = function()
     require("lima.images").open()

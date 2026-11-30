@@ -27,6 +27,11 @@ M.resources = act("resources")
 M.clone = act("clone")
 M.factory_reset = act("factory_reset")
 
+--- Browse/edit files in a guest: require("lima").files("ctr", "/etc")
+function M.files(name, path)
+  require("lima.files").open(name, path)
+end
+
 function M.open()
   require("lima.dashboard").open()
 end

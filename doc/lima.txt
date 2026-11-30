@@ -27,6 +27,10 @@ COMMANDS                                                        *:Lima*
                                 restart if the instance is running.
 :Lima clone [name] [new]        Clone an instance.
 :Lima reset [name]              Factory reset (wipes the disk).
+:Lima files [name] [path]       Browse and edit files in the guest
+                                (default: home). See |lima-files|.
+:Lima copy {src}... {dst}       limactl copy -r. Guest paths are written
+                                instance:path; host paths expand % and ~.
 :Lima protect [name]            Protect an instance from deletion.
 :Lima unprotect [name]          Remove protection.
 :Lima use [name]                Set the session default instance.
@@ -56,10 +60,23 @@ DASHBOARD                                                *lima-dashboard*
   o         action output   R   refresh
   I         cached images   M   change CPUs/memory/disk
   C         clone           F   factory reset
+  f         browse files
   ?         help            q   close
 
 Highlight groups: LimaRunning, LimaStopped, LimaBroken, LimaPending,
 LimaHeader, LimaColumn, LimaName, LimaDefault, LimaKey.
+
+==============================================================================
+FILES                                                        *lima-files*
+
+Files inside a running instance open as limafs:// buffers:
+
+  limafs://ctr/etc/hosts        absolute path
+  limafs://ctr/~/.bashrc        relative to the guest home
+
+A directory shows one entry per line: <CR> opens, - goes to the parent,
+R reloads. Files save with :w; on "permission denied" you are offered a
+write through sudo. Reads and writes go through `limactl shell`.
 
 ==============================================================================
 CONFIGURATION                                               *lima-config*

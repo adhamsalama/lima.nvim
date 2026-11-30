@@ -35,6 +35,7 @@ M.defaults = {
       resources = "M",
       clone = "C",
       factory_reset = "F",
+      files = "f",
       refresh = "R",
       help = "?",
       close = { "q", "<Esc>" },

@@ -55,6 +55,9 @@ local function exec(name, label, args, on_done)
   end)
 end
 
+--- Run a limactl action keyed by instance (public for other modules).
+M.run = exec
+
 local function find(instances, name)
   for _, i in ipairs(instances) do
     if i.name == name then

@@ -42,6 +42,8 @@ Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
 | `:Lima resources [name]` | Change CPUs, memory and disk (`limactl edit`); offers a restart if running |
 | `:Lima clone [name] [new]` | Clone an instance |
 | `:Lima reset [name]` | Factory reset (wipes the disk; asks to confirm) |
+| `:Lima files [name] [path]` | Browse/edit files in the guest (default: home). `<CR>` opens, `-` goes up, `:w` saves (offers sudo on permission denied) |
+| `:Lima copy SRC... DST` | `limactl copy -r`; guest paths as `instance:path`, host paths expand `%`/`~` |
 | `:Lima protect/unprotect [name]` | Toggle delete protection |
 | `:Lima use [name]` | Set the default instance for this session |
 | `:Lima images [cached\|available]` | Cached VM images (size, date, which instances use them; `d` delete, `P` prune unused) or every distro image Lima's templates can download for your arch. `<Tab>` switches, `c` creates a VM from an available image, `y` yanks the URL |
@@ -55,7 +57,7 @@ Default instance for `shell`/`exec`: `:Lima use` → `default_instance` → `$LI
 ## Dashboard keys
 
 `<CR>`/`x` shell · `s` start · `S` stop · `r` restart · `D` delete · `c` create · `e` edit ·
-`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `I` images · `M` resources · `C` clone · `F` factory reset · `R` refresh · `?` help · `q` close
+`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `I` images · `M` resources · `C` clone · `F` factory reset · `f` files · `R` refresh · `?` help · `q` close
 
 ## Configuration
 
@@ -109,5 +111,9 @@ The dashboard listens to `limactl watch --json` instead of polling, and shows bo
 Lima) it falls back to polling every `refresh_interval`.
 
 `<Plug>(lima-dashboard)` and `<Plug>(lima-shell)` are available for mappings.
+
+Guest files open as `limafs://<instance>/<path>` buffers (`limafs://ctr/etc/hosts`,
+`limafs://ctr/~/.bashrc`); you can also `:edit` those names directly. Reads and writes go
+through `limactl shell`, so the instance must be running.
 
 Run `:checkhealth lima` to diagnose setup.
