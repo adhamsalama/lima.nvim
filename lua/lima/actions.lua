@@ -191,11 +191,16 @@ end
 --- Create (and optionally start) a new instance.
 ---@param template? string template name, file path or URL
 ---@param name? string
-function M.create(template, name)
+---@param opts? { on_start?: fun(name: string) } on_start runs once the limactl job is launched
+function M.create(template, name, opts)
+  opts = opts or {}
   local function with_start(t, n)
     local function run(start)
       local args = { start and "start" or "create", "--tty=false", "--name=" .. n, template_arg(t) }
       exec(n, start and "Creating & starting" or "Creating", args)
+      if opts.on_start then
+        opts.on_start(n)
+      end
     end
     local opt = config.options.create.start
     if opt == "ask" then

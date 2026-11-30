@@ -259,7 +259,7 @@ local function render()
   if state.mode == "available" then
     local list = build_available(rows, hls)
     title = (" Lima images · available · %d "):format(#list)
-    hint = "  <Tab> cached · y yank URL · R refresh · q close"
+    hint = "  <Tab> cached · c create VM · y yank URL · R refresh · q close"
   else
     local images, total = build_cached(rows, hls)
     title = (" Lima images · cached · %d · %s "):format(#images, bytes(total))
@@ -350,6 +350,20 @@ function M.open(mode)
   map("R", function()
     available_cache = nil
     render()
+  end)
+  map("c", function()
+    local a = current()
+    if state.mode ~= "available" or not a then
+      return actions.notify("Switch to the available view (<Tab>) to create a VM from an image", vim.log.levels.WARN)
+    end
+    actions.create(a.template, nil, {
+      on_start = function()
+        if state.win and vim.api.nvim_win_is_valid(state.win) then
+          vim.api.nvim_win_close(state.win, true)
+        end
+        require("lima.dashboard").open()
+      end,
+    })
   end)
   map("<Tab>", function()
     state.mode = state.mode == "cached" and "available" or "cached"

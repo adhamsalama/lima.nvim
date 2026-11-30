@@ -38,7 +38,7 @@ Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
 | `:Lima rename [old] [new]` | Rename a stopped instance |
 | `:Lima protect/unprotect [name]` | Toggle delete protection |
 | `:Lima use [name]` | Set the default instance for this session |
-| `:Lima images [cached\|available]` | Cached VM images (size, date, which instances use them; `d` delete, `P` prune unused) or every distro image Lima's templates can download for your arch. `<Tab>` switches, `y` yanks the URL |
+| `:Lima images [cached\|available]` | Cached VM images (size, date, which instances use them; `d` delete, `P` prune unused) or every distro image Lima's templates can download for your arch. `<Tab>` switches, `c` creates a VM from an available image, `y` yanks the URL |
 | `:Lima output` | Streamed output of all actions |
 
 With no name you get a picker (`vim.ui.select`); if only one instance fits, it's used directly.

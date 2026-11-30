@@ -29,7 +29,8 @@ COMMANDS                                                        *:Lima*
                                 instances use them; d delete, P prune
                                 unused), or the distro images Lima's
                                 templates can download for this arch.
-                                <Tab> switches view, y yanks the URL,
+                                <Tab> switches view, c creates a VM from
+                                an available image, y yanks the URL,
                                 R refreshes.
 :Lima output                    Open the lima://output buffer.
 :Lima toggle                    Toggle the dashboard.
