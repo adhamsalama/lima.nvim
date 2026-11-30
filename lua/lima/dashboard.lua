@@ -75,6 +75,7 @@ local help_lines = {
   { "C", "clone" },
   { "F", "factory reset" },
   { "f", "browse files" },
+  { "a", "toggle autostart at login" },
   { "R", "refresh" },
   { "q", "close" },
 }
@@ -108,7 +109,10 @@ function M.render()
     local ssh = inst.status == "Running" and inst.sshLocalPort and inst.sshLocalPort > 0
         and ("%s:%d"):format(inst.sshAddress or "127.0.0.1", inst.sshLocalPort)
       or "-"
-    local name = inst.name .. (inst.name == default and " *" or "") .. (inst.protected and " 󰌾" or "")
+    local name = inst.name
+      .. (inst.name == default and " *" or "")
+      .. (inst.protected and " 󰌾" or "")
+      .. (cli.autostart_status(inst.name) and " 󰐥" or "")
     table.insert(data, {
       inst = inst,
       pending = p or (msg and true) or nil,
@@ -359,6 +363,11 @@ local handlers = {
   factory_reset = function(n)
     if n then
       actions.factory_reset(n)
+    end
+  end,
+  autostart = function(n)
+    if n then
+      actions.autostart(n)
     end
   end,
   files = function(n)

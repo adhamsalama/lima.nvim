@@ -27,6 +27,8 @@ COMMANDS                                                        *:Lima*
                                 restart if the instance is running.
 :Lima clone [name] [new]        Clone an instance.
 :Lima reset [name]              Factory reset (wipes the disk).
+:Lima autostart [name] [on|off] Start the instance at login; toggles
+                                without on/off. Marked 󰐥 in the dashboard.
 :Lima files [name] [path]       Browse and edit files in the guest
                                 (default: home). See |lima-files|.
 :Lima copy {src}... {dst}       limactl copy -r. Guest paths are written
@@ -60,7 +62,7 @@ DASHBOARD                                                *lima-dashboard*
   o         action output   R   refresh
   I         cached images   M   change CPUs/memory/disk
   C         clone           F   factory reset
-  f         browse files
+  f         browse files    a   toggle autostart
   ?         help            q   close
 
 Highlight groups: LimaRunning, LimaStopped, LimaBroken, LimaPending,

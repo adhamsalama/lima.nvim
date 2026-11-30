@@ -98,6 +98,22 @@ function M.templates_sync()
   return templates
 end
 
+--- Autostart registration: "login", "boot", false (off), or nil when unknown (non-macOS).
+--- Lima writes a launchd plist named io.lima-vm.autostart.<instance>.
+function M.autostart_status(name)
+  if vim.fn.has("mac") ~= 1 then
+    return nil
+  end
+  local label = "io.lima-vm.autostart." .. name .. ".plist"
+  if vim.uv.fs_stat(vim.fs.joinpath(vim.uv.os_homedir(), "Library", "LaunchAgents", label)) then
+    return "login"
+  end
+  if vim.uv.fs_stat(vim.fs.joinpath("/Library", "LaunchDaemons", label)) then
+    return "boot"
+  end
+  return false
+end
+
 function M.lima_home()
   return vim.env.LIMA_HOME or vim.fs.joinpath(vim.uv.os_homedir(), ".lima")
 end

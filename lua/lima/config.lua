@@ -36,6 +36,7 @@ M.defaults = {
       clone = "C",
       factory_reset = "F",
       files = "f",
+      autostart = "a",
       refresh = "R",
       help = "?",
       close = { "q", "<Esc>" },

@@ -77,6 +77,18 @@ subcommands.clone = {
     return #args <= 1 and instances() or {}
   end,
 }
+subcommands.autostart = {
+  run = function(args)
+    local on = ({ on = true, off = false })[args[2]]
+    require("lima.actions").autostart(args[1], on)
+  end,
+  complete = function(_, args)
+    if #args <= 1 then
+      return instances()
+    end
+    return #args == 2 and { "on", "off" } or {}
+  end,
+}
 subcommands.files = {
   run = function(args)
     require("lima.files").open(args[1], args[2])

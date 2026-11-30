@@ -42,6 +42,7 @@ Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
 | `:Lima resources [name]` | Change CPUs, memory and disk (`limactl edit`); offers a restart if running |
 | `:Lima clone [name] [new]` | Clone an instance |
 | `:Lima reset [name]` | Factory reset (wipes the disk; asks to confirm) |
+| `:Lima autostart [name] [on\|off]` | Start the VM at login (`limactl autostart`); toggles without on/off. Shown as 󰐥 in the dashboard |
 | `:Lima files [name] [path]` | Browse/edit files in the guest (default: home). `<CR>` opens, `-` goes up, `:w` saves (offers sudo on permission denied) |
 | `:Lima copy SRC... DST` | `limactl copy -r`; guest paths as `instance:path`, host paths expand `%`/`~` |
 | `:Lima protect/unprotect [name]` | Toggle delete protection |
@@ -57,7 +58,7 @@ Default instance for `shell`/`exec`: `:Lima use` → `default_instance` → `$LI
 ## Dashboard keys
 
 `<CR>`/`x` shell · `s` start · `S` stop · `r` restart · `D` delete · `c` create · `e` edit ·
-`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `I` images · `M` resources · `C` clone · `F` factory reset · `f` files · `R` refresh · `?` help · `q` close
+`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `I` images · `M` resources · `C` clone · `F` factory reset · `f` files · `a` autostart · `R` refresh · `?` help · `q` close
 
 ## Configuration
 

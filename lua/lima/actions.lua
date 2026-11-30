@@ -261,6 +261,28 @@ function M.resources(name)
   end)
 end
 
+--- Turn start-at-login on/off (`limactl autostart`). `on == nil` toggles.
+function M.autostart(name, on)
+  M.pick(name, { prompt = "Autostart for" }, function(n)
+    local function go(enable)
+      local args = enable and { "autostart", "enable", "--tty=false", n } or { "autostart", "disable", "--tty=false", n }
+      exec(n, enable and "Enabling autostart for" or "Disabling autostart for", args)
+    end
+    if on ~= nil then
+      return go(on)
+    end
+    local status = cli.autostart_status(n)
+    if status == nil then
+      local choice = vim.fn.confirm(("Autostart %q at login?"):format(n), "&Enable\n&Disable\n&Cancel", 3)
+      if choice == 1 or choice == 2 then
+        go(choice == 1)
+      end
+      return
+    end
+    go(not status)
+  end)
+end
+
 --- Clone an instance (`limactl clone`).
 function M.clone(name, new)
   M.pick(name, { prompt = "Clone instance" }, function(n)
