@@ -30,7 +30,7 @@ Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
 | `:Lima shell [name]` | Interactive shell (uses Neovim's cwd when it's mounted) |
 | `:Lima exec {cmd}` | Run `{cmd}` in the default instance in a terminal |
 | `:Lima start/stop/restart [name]` | Async; `:Lima! stop` forces |
-| `:Lima create [template] [name]` | Create from a template (completes templates), file, or URL |
+| `:Lima create [template] [name]` | Create from a template (completes templates), file, or URL; the final dialog can start it, create only, or customize CPUs/memory/disk |
 | `:Lima delete [name]` | Delete (asks to confirm) |
 | `:Lima edit [name]` | Edit `lima.yaml`, validated on write |
 | `:Lima info [name]` | Full instance details (YAML) |

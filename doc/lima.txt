@@ -15,7 +15,9 @@ COMMANDS                                                        *:Lima*
 :Lima[!] stop [name]            Stop an instance. With ! force stop.
 :Lima restart [name]            Restart an instance.
 :Lima create [template] [name]  Create an instance from a template,
-                                file or URL.
+                                file or URL. The dialog can start it,
+                                create only, or customize CPUs, memory
+                                and disk.
 :Lima delete [name]             Delete an instance (confirms first).
 :Lima edit [name]               Edit lima.yaml; validated on write.
 :Lima info [name]               Show instance details as YAML.

@@ -188,6 +188,39 @@ local function template_arg(t)
   return "template:" .. t
 end
 
+--- Prompt for CPUs, memory and disk. Blank keeps the template's value.
+---@param cb fun(flags?: string[]) nil when cancelled or invalid
+function M.ask_resources(cb)
+  local fields = {
+    { flag = "cpus", prompt = "CPUs (blank = template default): ", int = true },
+    { flag = "memory", prompt = "Memory in GiB (blank = template default): " },
+    { flag = "disk", prompt = "Disk in GiB (blank = template default): " },
+  }
+  local flags = {}
+  local function ask(i)
+    local f = fields[i]
+    if not f then
+      return cb(flags)
+    end
+    vim.ui.input({ prompt = f.prompt }, function(v)
+      if v == nil then
+        return cb(nil) -- <Esc>
+      end
+      v = vim.trim(v)
+      if v ~= "" then
+        local num = tonumber(v)
+        if not num or num <= 0 or (f.int and num % 1 ~= 0) then
+          notify(("Invalid %s: %q"):format(f.flag, v), vim.log.levels.ERROR)
+          return cb(nil)
+        end
+        table.insert(flags, ("--%s=%s"):format(f.flag, v))
+      end
+      ask(i + 1)
+    end)
+  end
+  ask(1)
+end
+
 --- Create (and optionally start) a new instance.
 ---@param template? string template name, file path or URL
 ---@param name? string
@@ -195,23 +228,44 @@ end
 function M.create(template, name, opts)
   opts = opts or {}
   local function with_start(t, n)
+    local resources = {} -- extra --cpus/--memory/--disk flags
+
     local function run(start)
-      local args = { start and "start" or "create", "--tty=false", "--name=" .. n, template_arg(t) }
+      local args = { start and "start" or "create", "--tty=false", "--name=" .. n }
+      vim.list_extend(args, resources)
+      table.insert(args, template_arg(t))
       exec(n, start and "Creating & starting" or "Creating", args)
       if opts.on_start then
         opts.on_start(n)
       end
     end
-    local opt = config.options.create.start
-    if opt == "ask" then
-      local choice = vim.fn.confirm(("Start %q after creating?"):format(n), "&Yes\n&No", 1)
-      if choice == 0 then
-        return
+
+    local function decide(allow_customize)
+      local opt = config.options.create.start
+      local buttons = opt == "ask" and { "&Start", "&Create only" } or { "&Create" }
+      if allow_customize then
+        table.insert(buttons, "C&ustomize resources…")
       end
-      run(choice == 1)
-    else
-      run(opt and true or false)
+      table.insert(buttons, "Ca&ncel")
+      local summary = #resources > 0 and ("\n" .. table.concat(resources, " ")) or ""
+      local choice = buttons[vim.fn.confirm(("Create %q from %s?%s"):format(n, t, summary), table.concat(buttons, "\n"), 1)]
+      if choice == "&Start" then
+        run(true)
+      elseif choice == "&Create only" then
+        run(false)
+      elseif choice == "&Create" then
+        run(opt and true or false)
+      elseif choice == "C&ustomize resources…" then
+        M.ask_resources(function(flags)
+          if flags then
+            resources = flags
+            decide(false)
+          end
+        end)
+      end
     end
+
+    decide(true)
   end
 
   local function with_name(t)
