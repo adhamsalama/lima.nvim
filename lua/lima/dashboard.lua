@@ -10,7 +10,7 @@ local ns = vim.api.nvim_create_namespace("lima_dashboard")
 ---@type { buf?: integer, win?: integer, timer?: uv.uv_timer_t, lines: table<integer, string>, instances: table[], err?: string, help: boolean, augroup?: integer }
 local state = { lines = {}, instances = {}, help = false }
 
-local function set_hl()
+function M.set_hl()
   local links = {
     LimaRunning = "DiagnosticOk",
     LimaStopped = "Comment",
@@ -69,6 +69,7 @@ local help_lines = {
   { "p", "toggle protect" },
   { "u", "use as default" },
   { "o", "output of actions" },
+  { "I", "cached images" },
   { "R", "refresh" },
   { "q", "close" },
 }
@@ -310,6 +311,9 @@ local handlers = {
     M.close()
     require("lima.log").open()
   end,
+  images = function()
+    require("lima.images").open()
+  end,
   refresh = function()
     M.refresh()
   end,
@@ -327,7 +331,7 @@ function M.open()
     vim.api.nvim_set_current_win(state.win)
     return M.refresh()
   end
-  set_hl()
+  M.set_hl()
   local dopts = config.options.dashboard
   local win, buf = terminal.open_window(dopts.layout, {
     width = dopts.width,

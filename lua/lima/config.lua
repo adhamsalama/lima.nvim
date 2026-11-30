@@ -29,6 +29,7 @@ M.defaults = {
       protect = "p",
       use = "u",
       output = "o",
+      images = "I",
       refresh = "R",
       help = "?",
       close = { "q", "<Esc>" },

@@ -37,6 +37,11 @@ subcommands.toggle = {
     require("lima.dashboard").toggle()
   end,
 }
+subcommands.images = {
+  run = function()
+    require("lima.images").open()
+  end,
+}
 subcommands.output = {
   run = function()
     require("lima.log").open()

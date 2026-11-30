@@ -32,6 +32,10 @@ function M.toggle()
   require("lima.dashboard").toggle()
 end
 
+function M.images()
+  require("lima.images").open()
+end
+
 function M.output()
   require("lima.log").open()
 end

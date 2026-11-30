@@ -24,6 +24,9 @@ COMMANDS                                                        *:Lima*
 :Lima protect [name]            Protect an instance from deletion.
 :Lima unprotect [name]          Remove protection.
 :Lima use [name]                Set the session default instance.
+:Lima images                    List cached VM images (size, date, which
+                                instances use them). Keys: d delete,
+                                P prune unused, y yank URL, R refresh.
 :Lima output                    Open the lima://output buffer.
 :Lima toggle                    Toggle the dashboard.
 
@@ -40,6 +43,7 @@ DASHBOARD                                                *lima-dashboard*
   D         delete          p   toggle protect
   c         create          u   use as default
   o         action output   R   refresh
+  I         cached images
   ?         help            q   close
 
 Highlight groups: LimaRunning, LimaStopped, LimaBroken, LimaPending,

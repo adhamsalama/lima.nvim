@@ -38,6 +38,7 @@ Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
 | `:Lima rename [old] [new]` | Rename a stopped instance |
 | `:Lima protect/unprotect [name]` | Toggle delete protection |
 | `:Lima use [name]` | Set the default instance for this session |
+| `:Lima images` | Cached VM images: size, date, which instances use them; `d` delete, `P` prune unused, `y` yank URL |
 | `:Lima output` | Streamed output of all actions |
 
 With no name you get a picker (`vim.ui.select`); if only one instance fits, it's used directly.
@@ -48,7 +49,7 @@ Default instance for `shell`/`exec`: `:Lima use` → `default_instance` → `$LI
 ## Dashboard keys
 
 `<CR>`/`x` shell · `s` start · `S` stop · `r` restart · `D` delete · `c` create · `e` edit ·
-`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `R` refresh · `?` help · `q` close
+`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `I` images · `R` refresh · `?` help · `q` close
 
 ## Configuration
 
