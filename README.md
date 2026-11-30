@@ -64,7 +64,9 @@ require("lima").setup({
   dashboard = {
     layout = "float", -- float | split | vsplit | tab
     width = 0.8, height = 0.5,
-    refresh_interval = 3000, -- ms, 0 = off
+    watch = true, -- refresh on `limactl watch` events instead of polling
+    watch_poll_interval = 30000, -- slow poll alongside watch
+    refresh_interval = 3000, -- poll interval without watch (ms, 0 = off)
     keymaps = { shell = { "<CR>", "x" }, start = "s", stop = "S", --[[ ... ]] },
   },
   terminal = {
@@ -96,7 +98,13 @@ lima.start(name) lima.stop(name, force) lima.create("docker", "dev")
 lima.list(function(instances, err) end)
 ```
 
-`User LimaUpdate` fires when an action starts or finishes.
+`User LimaUpdate` fires when an action starts or finishes, or (while the dashboard is open) when
+`limactl watch` reports a state change.
+
+The dashboard listens to `limactl watch --json` instead of polling, and shows boot progress
+(e.g. `3/6 Persistent SSH ControlMaster`) for instances started anywhere. Without `watch` (older
+Lima) it falls back to polling every `refresh_interval`.
+
 `<Plug>(lima-dashboard)` and `<Plug>(lima-shell)` are available for mappings.
 
 Run `:checkhealth lima` to diagnose setup.

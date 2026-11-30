@@ -14,7 +14,9 @@ M.defaults = {
     width = 0.8, -- float only; <=1 is a fraction of the editor
     height = 0.5,
     border = nil, -- nil uses 'winborder' (or "rounded")
-    refresh_interval = 3000, -- ms; 0 disables auto refresh while open
+    watch = true, -- refresh on `limactl watch` events instead of polling
+    watch_poll_interval = 30000, -- ms; slow poll alongside watch, for changes without events
+    refresh_interval = 3000, -- ms; poll interval when watch is off or unavailable (0 disables)
     keymaps = {
       shell = { "<CR>", "x" },
       start = "s",

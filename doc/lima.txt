@@ -65,6 +65,7 @@ CONFIGURATION                                               *lima-config*
     default_instance = nil,
     notify = true,
     dashboard = { layout = "float", width = 0.8, height = 0.5,
+                  watch = true, watch_poll_interval = 30000,
                   refresh_interval = 3000, keymaps = { ... } },
     terminal = { layout = "float", size = 0.4, width = 0.85,
                  height = 0.8, close_on_exit = true },
@@ -80,7 +81,12 @@ require("lima").statusline()     Running instances, non-blocking.
 require("lima").list({cb})       Async instance list.
 require("lima").open()/toggle()/shell()/exec()/start()/stop()/...
 
-Events: `User LimaUpdate` fires when an action starts or finishes.
+Events: `User LimaUpdate` fires when an action starts or finishes, or when
+`limactl watch` reports a state change while the dashboard is open.
+
+The dashboard refreshes from `limactl watch --json` events (with a slow poll
+every `watch_poll_interval`) and shows boot progress. Without `watch` it polls
+every `refresh_interval`.
 Mappings: <Plug>(lima-dashboard), <Plug>(lima-shell)
 
  vim:tw=78:ts=8:ft=help:norl:

@@ -2,12 +2,13 @@ local actions = require("lima.actions")
 local cli = require("lima.cli")
 local config = require("lima.config")
 local terminal = require("lima.terminal")
+local watch = require("lima.watch")
 
 local M = {}
 
 local ns = vim.api.nvim_create_namespace("lima_dashboard")
 
----@type { buf?: integer, win?: integer, timer?: uv.uv_timer_t, lines: table<integer, string>, instances: table[], err?: string, help: boolean, augroup?: integer }
+---@type { buf?: integer, win?: integer, timer?: uv.uv_timer_t, watching?: boolean, lines: table<integer, string>, instances: table[], err?: string, help: boolean, augroup?: integer }
 local state = { lines = {}, instances = {}, help = false }
 
 function M.set_hl()
@@ -97,6 +98,8 @@ function M.render()
   local default = actions.default_name()
   for _, inst in ipairs(state.instances) do
     local p = actions.pending[inst.name]
+    -- structured boot progress from `limactl watch`, else the last log line of our own action
+    local msg = watch.progress[inst.name] or (p and p.msg)
     local status = p and (p.label .. "…") or inst.status or "?"
     local ssh = inst.status == "Running" and inst.sshLocalPort and inst.sshLocalPort > 0
         and ("%s:%d"):format(inst.sshAddress or "127.0.0.1", inst.sshLocalPort)
@@ -104,7 +107,8 @@ function M.render()
     local name = inst.name .. (inst.name == default and " *" or "") .. (inst.protected and " 󰌾" or "")
     table.insert(data, {
       inst = inst,
-      pending = p,
+      pending = p or (msg and true) or nil,
+      msg = msg,
       cells = {
         name,
         status,
@@ -151,8 +155,8 @@ function M.render()
       }
       add(text, marks)
       state.lines[#rows] = d.inst.name
-      if d.pending and d.pending.msg then
-        add("    ↳ " .. d.pending.msg, { { 0, -1, "LimaPending" } })
+      if d.msg then
+        add("    ↳ " .. d.msg, { { 0, -1, "LimaPending" } })
         state.lines[#rows] = d.inst.name
       end
     end
@@ -231,11 +235,27 @@ local function current()
   return state.lines[vim.api.nvim_win_get_cursor(state.win)[1]]
 end
 
-function M.close()
+local function stop_timer()
   if state.timer then
     state.timer:stop()
     state.timer:close()
     state.timer = nil
+  end
+end
+
+local function start_timer(interval)
+  stop_timer()
+  if interval and interval > 0 then
+    state.timer = vim.uv.new_timer()
+    state.timer:start(interval, interval, vim.schedule_wrap(M.refresh))
+  end
+end
+
+function M.close()
+  stop_timer()
+  if state.watching then
+    state.watching = false
+    watch.release()
   end
   if state.augroup then
     pcall(vim.api.nvim_del_augroup_by_id, state.augroup)
@@ -402,10 +422,17 @@ function M.open()
     })
   end
 
-  local interval = dopts.refresh_interval or 0
-  if interval > 0 then
-    state.timer = vim.uv.new_timer()
-    state.timer:start(interval, interval, vim.schedule_wrap(M.refresh))
+  -- Prefer events from `limactl watch`, with a slow poll for changes that emit none
+  -- (e.g. an instance deleted from a terminal). Fall back to fast polling without it.
+  if dopts.watch and watch.acquire(function()
+    if is_open() then
+      start_timer(dopts.refresh_interval)
+    end
+  end) then
+    state.watching = true
+    start_timer(dopts.watch_poll_interval)
+  else
+    start_timer(dopts.refresh_interval)
   end
 
   state.instances = cli.cache.instances
