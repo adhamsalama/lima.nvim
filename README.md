@@ -1,0 +1,98 @@
+# lima.nvim
+
+Manage [Lima](https://lima-vm.io) VMs from Neovim: a live dashboard, async start/stop/create/delete,
+shells and commands in terminal windows, `lima.yaml` editing with validation, logs, and a statusline component.
+
+Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
+
+## Install
+
+```lua
+-- lazy.nvim
+{
+  "you/lima.nvim",
+  cmd = "Lima",
+  keys = {
+    { "<leader>ll", "<cmd>Lima<cr>", desc = "Lima dashboard" },
+    { "<leader>ls", "<cmd>Lima shell<cr>", desc = "Lima shell" },
+  },
+  opts = {},
+}
+```
+
+`setup()` is optional; the `:Lima` command works without it.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `:Lima` | Open the dashboard |
+| `:Lima shell [name]` | Interactive shell (uses Neovim's cwd when it's mounted) |
+| `:Lima exec {cmd}` | Run `{cmd}` in the default instance in a terminal |
+| `:Lima start/stop/restart [name]` | Async; `:Lima! stop` forces |
+| `:Lima create [template] [name]` | Create from a template (completes templates), file, or URL |
+| `:Lima delete [name]` | Delete (asks to confirm) |
+| `:Lima edit [name]` | Edit `lima.yaml`, validated on write |
+| `:Lima info [name]` | Full instance details (YAML) |
+| `:Lima logs [serial] [name]` | Host agent log, or serial console log |
+| `:Lima rename [old] [new]` | Rename a stopped instance |
+| `:Lima protect/unprotect [name]` | Toggle delete protection |
+| `:Lima use [name]` | Set the default instance for this session |
+| `:Lima output` | Streamed output of all actions |
+
+With no name you get a picker (`vim.ui.select`); if only one instance fits, it's used directly.
+Unknown names are rejected (plain `limactl start <name>` would create a new VM).
+
+Default instance for `shell`/`exec`: `:Lima use` → `default_instance` → `$LIMA_INSTANCE` → the only instance → prompt.
+
+## Dashboard keys
+
+`<CR>`/`x` shell · `s` start · `S` stop · `r` restart · `D` delete · `c` create · `e` edit ·
+`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `R` refresh · `?` help · `q` close
+
+## Configuration
+
+```lua
+require("lima").setup({
+  cmd = "limactl",
+  default_instance = nil,
+  notify = true,
+  dashboard = {
+    layout = "float", -- float | split | vsplit | tab
+    width = 0.8, height = 0.5,
+    refresh_interval = 3000, -- ms, 0 = off
+    keymaps = { shell = { "<CR>", "x" }, start = "s", stop = "S", --[[ ... ]] },
+  },
+  terminal = {
+    layout = "float", -- float | split | vsplit | tab | current
+    size = 0.4, width = 0.85, height = 0.8,
+    close_on_exit = true,
+  },
+  shell = { start = true, shell = nil },
+  create = { start = "ask" }, -- true | false | "ask"
+  statusline = { interval = 10000, icon = "󰍛 " },
+})
+```
+
+## Statusline
+
+```lua
+-- lualine
+sections = { lualine_x = { require("lima").statusline } }
+```
+
+Returns running instance names (e.g. `󰍛 ctr`) and never blocks.
+
+## API & events
+
+```lua
+local lima = require("lima")
+lima.open() lima.toggle() lima.shell(name) lima.exec("make test", name)
+lima.start(name) lima.stop(name, force) lima.create("docker", "dev")
+lima.list(function(instances, err) end)
+```
+
+`User LimaUpdate` fires when an action starts or finishes.
+`<Plug>(lima-dashboard)` and `<Plug>(lima-shell)` are available for mappings.
+
+Run `:checkhealth lima` to diagnose setup.
