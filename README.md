@@ -60,6 +60,9 @@ Default instance for `shell`/`exec`: `:Lima use` → `default_instance` → `$LI
 `<CR>`/`x` shell · `s` start · `S` stop · `r` restart · `D` delete · `c` create · `e` edit ·
 `i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `I` images · `M` resources · `C` clone · `F` factory reset · `f` files · `a` autostart · `R` refresh · `?` help · `q` close
 
+Closing the dashboard (`q`, `:q`, leaving the float, or `:Lima toggle`) remembers your place: reopen it
+and the cursor, scroll and help list are where you left them.
+
 ## Configuration
 
 ```lua

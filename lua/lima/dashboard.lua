@@ -259,7 +259,34 @@ local function start_timer(interval)
   end
 end
 
+--- Remember where the cursor was (instance + view), so reopening returns there.
+local function save_view()
+  if state.win and vim.api.nvim_win_is_valid(state.win) and vim.api.nvim_win_get_buf(state.win) == state.buf then
+    state.view = vim.api.nvim_win_call(state.win, vim.fn.winsaveview)
+    state.view_name = state.lines[state.view.lnum]
+  end
+end
+
+local function restore_view()
+  if not (state.view and is_open()) then
+    return
+  end
+  local view = vim.deepcopy(state.view)
+  -- prefer the instance the cursor was on (its row may have moved); else the same row
+  local row
+  for lnum, name in pairs(state.lines) do
+    if name == state.view_name and (not row or lnum < row) then
+      row = lnum
+    end
+  end
+  view.lnum = math.min(row or view.lnum, vim.api.nvim_buf_line_count(state.buf))
+  vim.api.nvim_win_call(state.win, function()
+    vim.fn.winrestview(view)
+  end)
+end
+
 function M.close()
+  save_view()
   stop_timer()
   if state.watching then
     state.watching = false
@@ -438,6 +465,7 @@ function M.open()
     group = state.augroup,
     buffer = buf,
     callback = function()
+      save_view() -- the window still exists here; M.close runs after it's gone
       vim.schedule(M.close)
     end,
   })
@@ -472,6 +500,7 @@ function M.open()
 
   state.instances = cli.cache.instances
   M.render()
+  restore_view()
   M.refresh()
 end
 

@@ -65,6 +65,9 @@ DASHBOARD                                                *lima-dashboard*
   f         browse files    a   toggle autostart
   ?         help            q   close
 
+Closing the dashboard remembers your place: reopening it restores the
+cursor, scroll position and help list.
+
 Highlight groups: LimaRunning, LimaStopped, LimaBroken, LimaPending,
 LimaHeader, LimaColumn, LimaName, LimaDefault, LimaKey.
 
