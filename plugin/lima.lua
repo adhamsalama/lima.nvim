@@ -38,8 +38,11 @@ subcommands.toggle = {
   end,
 }
 subcommands.images = {
-  run = function()
-    require("lima.images").open()
+  run = function(args)
+    require("lima.images").open(args[1])
+  end,
+  complete = function(_, args)
+    return #args <= 1 and { "cached", "available" } or {}
   end,
 }
 subcommands.output = {

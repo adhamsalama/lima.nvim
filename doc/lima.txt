@@ -24,9 +24,13 @@ COMMANDS                                                        *:Lima*
 :Lima protect [name]            Protect an instance from deletion.
 :Lima unprotect [name]          Remove protection.
 :Lima use [name]                Set the session default instance.
-:Lima images                    List cached VM images (size, date, which
-                                instances use them). Keys: d delete,
-                                P prune unused, y yank URL, R refresh.
+:Lima images [cached|available]
+                                Cached VM images (size, date, which
+                                instances use them; d delete, P prune
+                                unused), or the distro images Lima's
+                                templates can download for this arch.
+                                <Tab> switches view, y yanks the URL,
+                                R refreshes.
 :Lima output                    Open the lima://output buffer.
 :Lima toggle                    Toggle the dashboard.
 

@@ -32,8 +32,9 @@ function M.toggle()
   require("lima.dashboard").toggle()
 end
 
-function M.images()
-  require("lima.images").open()
+---@param mode? "cached"|"available"
+function M.images(mode)
+  require("lima.images").open(mode)
 end
 
 function M.output()
