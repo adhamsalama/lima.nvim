@@ -1,5 +1,8 @@
 # lima.nvim
 
+> [!WARNING]
+> This project is fully AI-generated, and I have not reviewed the code. Use it at your own risk.
+
 Manage [Lima](https://lima-vm.io) VMs from Neovim: a live dashboard, async start/stop/create/delete,
 shells and commands in terminal windows, `lima.yaml` editing with validation, logs, and a statusline component.
 
