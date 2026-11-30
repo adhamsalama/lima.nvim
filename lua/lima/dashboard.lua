@@ -71,6 +71,9 @@ local help_lines = {
   { "u", "use as default" },
   { "o", "output of actions" },
   { "I", "cached images" },
+  { "M", "change CPUs/memory/disk" },
+  { "C", "clone" },
+  { "F", "factory reset" },
   { "R", "refresh" },
   { "q", "close" },
 }
@@ -341,6 +344,21 @@ local handlers = {
   output = function()
     M.close()
     require("lima.log").open()
+  end,
+  resources = function(n)
+    if n then
+      actions.resources(n)
+    end
+  end,
+  clone = function(n)
+    if n then
+      actions.clone(n)
+    end
+  end,
+  factory_reset = function(n)
+    if n then
+      actions.factory_reset(n)
+    end
   end,
   images = function()
     require("lima.images").open()

@@ -62,6 +62,21 @@ subcommands.unprotect = {
   end,
   complete = subcommands.start.complete,
 }
+subcommands.resources = simple("resources")
+subcommands.reset = {
+  run = function(args)
+    require("lima.actions").factory_reset(args[1])
+  end,
+  complete = subcommands.start.complete,
+}
+subcommands.clone = {
+  run = function(args)
+    require("lima.actions").clone(args[1], args[2])
+  end,
+  complete = function(_, args)
+    return #args <= 1 and instances() or {}
+  end,
+}
 subcommands.rename = {
   run = function(args)
     require("lima.actions").rename(args[1], args[2])

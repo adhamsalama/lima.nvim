@@ -39,6 +39,9 @@ Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
 | `:Lima info [name]` | Full instance details (YAML) |
 | `:Lima logs [serial] [name]` | Host agent log, or serial console log |
 | `:Lima rename [old] [new]` | Rename a stopped instance |
+| `:Lima resources [name]` | Change CPUs, memory and disk (`limactl edit`); offers a restart if running |
+| `:Lima clone [name] [new]` | Clone an instance |
+| `:Lima reset [name]` | Factory reset (wipes the disk; asks to confirm) |
 | `:Lima protect/unprotect [name]` | Toggle delete protection |
 | `:Lima use [name]` | Set the default instance for this session |
 | `:Lima images [cached\|available]` | Cached VM images (size, date, which instances use them; `d` delete, `P` prune unused) or every distro image Lima's templates can download for your arch. `<Tab>` switches, `c` creates a VM from an available image, `y` yanks the URL |
@@ -52,7 +55,7 @@ Default instance for `shell`/`exec`: `:Lima use` → `default_instance` → `$LI
 ## Dashboard keys
 
 `<CR>`/`x` shell · `s` start · `S` stop · `r` restart · `D` delete · `c` create · `e` edit ·
-`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `I` images · `R` refresh · `?` help · `q` close
+`i` info · `l` logs · `n` rename · `p` protect · `u` use · `o` output · `I` images · `M` resources · `C` clone · `F` factory reset · `R` refresh · `?` help · `q` close
 
 ## Configuration
 

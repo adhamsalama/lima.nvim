@@ -188,13 +188,21 @@ local function template_arg(t)
   return "template:" .. t
 end
 
---- Prompt for CPUs, memory and disk. Blank keeps the template's value.
+local GiB = 1024 * 1024 * 1024
+
+--- Prompt for CPUs, memory and disk. Blank keeps the current/template value.
 ---@param cb fun(flags?: string[]) nil when cancelled or invalid
-function M.ask_resources(cb)
+---@param current? { cpus?: number, memory?: number, disk?: number } bytes for memory/disk; shown and kept on blank
+function M.ask_resources(cb, current)
+  current = current or {}
+  local function gib(b)
+    return b and b > 0 and (("%.1f"):format(b / GiB):gsub("%.0$", "")) or nil
+  end
+  local cur = { cpus = current.cpus and tostring(current.cpus), memory = gib(current.memory), disk = gib(current.disk) }
   local fields = {
-    { flag = "cpus", prompt = "CPUs (blank = template default): ", int = true },
-    { flag = "memory", prompt = "Memory in GiB (blank = template default): " },
-    { flag = "disk", prompt = "Disk in GiB (blank = template default): " },
+    { flag = "cpus", label = "CPUs", int = true },
+    { flag = "memory", label = "Memory in GiB" },
+    { flag = "disk", label = "Disk in GiB" },
   }
   local flags = {}
   local function ask(i)
@@ -202,7 +210,8 @@ function M.ask_resources(cb)
     if not f then
       return cb(flags)
     end
-    vim.ui.input({ prompt = f.prompt }, function(v)
+    local hint = cur[f.flag] and ("[%s]"):format(cur[f.flag]) or "(blank = template default)"
+    vim.ui.input({ prompt = ("%s %s: "):format(f.label, hint) }, function(v)
       if v == nil then
         return cb(nil) -- <Esc>
       end
@@ -213,12 +222,66 @@ function M.ask_resources(cb)
           notify(("Invalid %s: %q"):format(f.flag, v), vim.log.levels.ERROR)
           return cb(nil)
         end
-        table.insert(flags, ("--%s=%s"):format(f.flag, v))
+        if not (cur[f.flag] and tonumber(cur[f.flag]) == num) then
+          table.insert(flags, ("--%s=%s"):format(f.flag, v))
+        end
       end
       ask(i + 1)
     end)
   end
   ask(1)
+end
+
+--- Change CPUs, memory and disk of an existing instance (`limactl edit`).
+--- Takes effect on the next start; a running instance is offered a restart.
+function M.resources(name)
+  M.pick(name, { prompt = "Change resources of" }, function(n)
+    local inst = find(cli.cache.instances, n) or {}
+    M.ask_resources(function(flags)
+      if not flags then
+        return
+      end
+      if #flags == 0 then
+        return notify("No changes")
+      end
+      local args = { "edit", "--tty=false" }
+      vim.list_extend(args, flags)
+      table.insert(args, n)
+      exec(n, "Editing", args, function(ok)
+        if ok and inst.status == "Running" then
+          if vim.fn.confirm(("Restart %q to apply %s?"):format(n, table.concat(flags, " ")), "&Yes\n&No", 1) == 1 then
+            M.restart(n)
+          end
+        end
+      end)
+    end, inst)
+  end)
+end
+
+--- Clone an instance (`limactl clone`).
+function M.clone(name, new)
+  M.pick(name, { prompt = "Clone instance" }, function(n)
+    local function go(to)
+      if to and to ~= "" and to ~= n then
+        exec(to, "Cloning " .. n .. " to", { "clone", "--tty=false", n, to })
+      end
+    end
+    if new then
+      return go(new)
+    end
+    vim.ui.input({ prompt = ("Clone %s as: "):format(n), default = n .. "-clone" }, go)
+  end)
+end
+
+--- Reset an instance to a freshly created state (`limactl factory-reset`).
+function M.factory_reset(name)
+  M.pick(name, { always_prompt = true, prompt = "Factory reset instance" }, function(n)
+    local msg = ("Factory reset %q? Its disk is wiped; the VM boots fresh from the image next time."):format(n)
+    if vim.fn.confirm(msg, "&Yes\n&No", 2) ~= 1 then
+      return
+    end
+    exec(n, "Resetting", { "factory-reset", n })
+  end)
 end
 
 --- Create (and optionally start) a new instance.

@@ -23,6 +23,10 @@ COMMANDS                                                        *:Lima*
 :Lima info [name]               Show instance details as YAML.
 :Lima logs [serial] [name]      Open the host agent or serial log.
 :Lima rename [old] [new]        Rename a stopped instance.
+:Lima resources [name]          Change CPUs, memory and disk; offers a
+                                restart if the instance is running.
+:Lima clone [name] [new]        Clone an instance.
+:Lima reset [name]              Factory reset (wipes the disk).
 :Lima protect [name]            Protect an instance from deletion.
 :Lima unprotect [name]          Remove protection.
 :Lima use [name]                Set the session default instance.
@@ -50,7 +54,8 @@ DASHBOARD                                                *lima-dashboard*
   D         delete          p   toggle protect
   c         create          u   use as default
   o         action output   R   refresh
-  I         cached images
+  I         cached images   M   change CPUs/memory/disk
+  C         clone           F   factory reset
   ?         help            q   close
 
 Highlight groups: LimaRunning, LimaStopped, LimaBroken, LimaPending,
