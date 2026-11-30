@@ -80,6 +80,9 @@ function M.render()
   end
   local buf = state.buf
   local rows, hls = {}, {}
+  -- read the cursor's instance before the line map is rebuilt
+  local cursor = vim.api.nvim_win_get_cursor(state.win)
+  local cursor_name = state.lines[cursor[1]]
   state.lines = {}
 
   local function add(text, marks)
@@ -162,7 +165,6 @@ function M.render()
     end
   end
 
-  local cursor_name = state.lines[vim.api.nvim_win_get_cursor(state.win)[1]]
   vim.bo[buf].modifiable = true
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, rows)
   vim.bo[buf].modifiable = false
@@ -175,20 +177,29 @@ function M.render()
     })
   end
 
-  -- keep the cursor on the same instance across refreshes
+  -- Keep the cursor where it was across refreshes: on an instance line, follow that
+  -- instance (its row can move when a progress line appears); anywhere else (help,
+  -- blank lines) leave it on the same row. Only fall back to the first instance
+  -- when the cursor had nothing to stay on (first render).
   local target
-  for lnum, name in pairs(state.lines) do
-    if name == cursor_name and (not target or lnum < target) then
-      target = lnum
-    end
-  end
-  if not target then
-    for lnum in pairs(state.lines) do
-      target = (not target or lnum < target) and lnum or target
+  if cursor_name then
+    for lnum, name in pairs(state.lines) do
+      if name == cursor_name and (not target or lnum < target) then
+        target = lnum
+      end
     end
   end
   if target then
-    pcall(vim.api.nvim_win_set_cursor, state.win, { target, 2 })
+    pcall(vim.api.nvim_win_set_cursor, state.win, { target, cursor[2] })
+  elseif cursor[1] > 1 and cursor[1] <= #rows then
+    pcall(vim.api.nvim_win_set_cursor, state.win, cursor)
+  else
+    for lnum in pairs(state.lines) do
+      target = (not target or lnum < target) and lnum or target
+    end
+    if target then
+      pcall(vim.api.nvim_win_set_cursor, state.win, { target, 2 })
+    end
   end
 
   if vim.api.nvim_win_get_config(state.win).relative ~= "" then
