@@ -225,6 +225,10 @@ function M.ask_resources(cb, current)
           notify(("Invalid %s: %q"):format(f.flag, v), vim.log.levels.ERROR)
           return cb(nil)
         end
+        if f.flag == "disk" and cur.disk and num < tonumber(cur.disk) then
+          notify(("Lima can't shrink a disk (currently %sGiB); enter %s or more"):format(cur.disk, cur.disk), vim.log.levels.ERROR)
+          return cb(nil)
+        end
         if not (cur[f.flag] and tonumber(cur[f.flag]) == num) then
           table.insert(flags, ("--%s=%s"):format(f.flag, v))
         end
