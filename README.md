@@ -37,6 +37,7 @@ Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
 | `:Lima delete [name]` | Delete (asks to confirm) |
 | `:Lima edit [name]` | Edit `lima.yaml`, validated on write |
 | `:Lima info [name]` | Full instance details (YAML) |
+| `:Lima journal [name] [args...]` | The guest's journald logs for the current boot (`sudo journalctl -b`), in a buffer; extra args go to journalctl, e.g. `-u docker`. `R` reloads |
 | `:Lima logs [serial] [name]` | Host agent log, or serial console log |
 | `:Lima rename [old] [new]` | Rename a stopped instance |
 | `:Lima resources [name]` | Change CPUs, memory and disk (`limactl edit`); offers a restart if running |
@@ -58,7 +59,7 @@ Default instance for `shell`/`exec`: `:Lima use` → `default_instance` → `$LI
 ## Dashboard keys
 
 `<CR>`/`x` shell · `s` start · `S` stop · `r` restart · `D` delete · `c` create · `e` edit ·
-`i` info · `l` console log · `L` host agent log · `n` rename · `p` protect · `u` use · `o` output · `I` images · `M` resources · `C` clone · `F` factory reset · `f` files · `a` autostart · `R` refresh · `?` help · `q` close
+`i` info · `l` journal · `L` host agent log · `n` rename · `p` protect · `u` use · `o` output · `I` images · `M` resources · `C` clone · `F` factory reset · `f` files · `a` autostart · `R` refresh · `?` help · `q` close
 
 `:Lima toggle` reopens whatever you were last on: the dashboard where you left it (cursor, scroll,
 help list), or the shell you opened from it, still running. Run it again to hide it.

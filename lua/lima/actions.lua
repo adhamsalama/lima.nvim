@@ -495,6 +495,66 @@ function M.info(name)
   end)
 end
 
+--- Show the guest's systemd journal (current boot) in a buffer. `extra` is passed to journalctl,
+--- e.g. { "-u", "docker" } or { "-n", "10000" }. R reloads, q closes.
+---@param extra? string[]
+function M.journal(name, extra)
+  M.pick(name, { filter = is_running, prompt = "Journal of" }, function(n)
+    local inst = find(cli.cache.instances, n)
+    if inst and inst.status ~= "Running" then
+      return notify(("%s is not running (start it with :Lima start %s)"):format(n, n), vim.log.levels.WARN)
+    end
+    -- sudo: the guest user can't read system logs otherwise; Lima's user has passwordless sudo
+    local args = { "shell", "--workdir", "/", n, "sudo", "journalctl", "-b", "--no-pager", "-o", "short-iso", "-n", "2000" }
+    vim.list_extend(args, extra or {})
+
+    local bufname = ("lima://%s/journal"):format(n)
+    local buf = vim.fn.bufnr(bufname)
+    if buf == -1 then
+      buf = vim.api.nvim_create_buf(false, true)
+      vim.api.nvim_buf_set_name(buf, bufname)
+      vim.bo[buf].bufhidden = "wipe"
+      vim.bo[buf].filetype = "limajournal"
+    end
+    local win = vim.fn.bufwinid(buf)
+    if win == -1 then
+      vim.cmd("botright split")
+      vim.api.nvim_win_set_buf(0, buf)
+      win = vim.api.nvim_get_current_win()
+    else
+      vim.api.nvim_set_current_win(win)
+    end
+
+    local function set(lines)
+      if not vim.api.nvim_buf_is_valid(buf) then
+        return
+      end
+      vim.bo[buf].modifiable = true
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+      vim.bo[buf].modifiable = false
+      for _, w in ipairs(vim.fn.win_findbuf(buf)) do
+        vim.api.nvim_win_set_cursor(w, { #lines, 0 })
+      end
+    end
+
+    local function load()
+      set({ "Loading journal of " .. n .. "…" })
+      cli.run(args, {}, function(res)
+        if res.code ~= 0 then
+          local err = vim.trim(res.stderr or "")
+          return set({ "journalctl failed: " .. (err:match('msg="(.-)"') or err) })
+        end
+        set(vim.split(res.stdout or "", "\n", { trimempty = true }))
+      end)
+    end
+
+    local opts = { buffer = buf, silent = true, nowait = true }
+    vim.keymap.set("n", "R", load, opts)
+    vim.keymap.set("n", "q", "<cmd>close<cr>", opts)
+    load()
+  end)
+end
+
 --- Open the host agent log (default) or serial console log.
 ---@param kind? "ha"|"serial"
 function M.logs(name, kind)

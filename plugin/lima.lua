@@ -113,6 +113,16 @@ subcommands.rename = {
     return #args <= 1 and instances() or {}
   end,
 }
+subcommands.journal = {
+  -- :Lima journal [name] [journalctl args...], e.g. :Lima journal ctr -u docker
+  run = function(args)
+    local name = table.remove(args, 1)
+    require("lima.actions").journal(name, args)
+  end,
+  complete = function(_, args)
+    return #args <= 1 and instances() or {}
+  end,
+}
 subcommands.logs = {
   run = function(args)
     local kind

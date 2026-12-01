@@ -21,6 +21,10 @@ COMMANDS                                                        *:Lima*
 :Lima delete [name]             Delete an instance (confirms first).
 :Lima edit [name]               Edit lima.yaml; validated on write.
 :Lima info [name]               Show instance details as YAML.
+:Lima journal [name] [args...]  The guest's journald logs for the current
+                                boot (sudo journalctl -b) in a buffer.
+                                Extra args go to journalctl, e.g. -u docker.
+                                R reloads, q closes.
 :Lima logs [serial] [name]      Open the host agent or serial log.
 :Lima rename [old] [new]        Rename a stopped instance.
 :Lima resources [name]          Change CPUs, memory and disk; offers a
@@ -55,7 +59,7 @@ DASHBOARD                                                *lima-dashboard*
 
   <CR>, x   shell           e   edit lima.yaml
   s         start           i   info
-  S         stop            l   console log
+  S         stop            l   journal (journald)
                             L   host agent log
   r         restart         n   rename
   D         delete          p   toggle protect
