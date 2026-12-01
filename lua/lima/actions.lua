@@ -415,9 +415,15 @@ local function shell_cmd(name, extra)
 end
 
 --- Open an interactive shell. Lima uses Neovim's cwd as workdir when it is mounted.
-function M.shell(name)
+---@param opts? { on_close?: fun() } on_close runs after `exit` closes the shell window
+function M.shell(name, opts)
   M.pick(name, { use_default = true, prompt = "Shell into" }, function(n)
-    terminal.last = terminal.run(shell_cmd(n), { title = "lima:" .. n, cwd = vim.fn.getcwd(), keep = true })
+    terminal.last = terminal.run(shell_cmd(n), {
+      title = "lima:" .. n,
+      cwd = vim.fn.getcwd(),
+      keep = true,
+      on_close = opts and opts.on_close,
+    })
   end)
 end
 

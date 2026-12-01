@@ -315,7 +315,8 @@ local handlers = {
       return
     end
     M.close()
-    actions.shell(n)
+    -- exiting the shell returns to the dashboard it was opened from
+    actions.shell(n, { on_close = M.open })
   end,
   start = function(n)
     if n then

@@ -62,7 +62,8 @@ end
 --- Run `cmd` in a terminal window. With `keep`, closing the window hides the terminal
 --- instead of deleting it, so it can be shown again.
 ---@param cmd string[]
----@param opts? { title?: string, cwd?: string, layout?: string, keep?: boolean }
+---@param opts? { title?: string, cwd?: string, layout?: string, keep?: boolean, on_close?: fun() }
+--- on_close runs after a clean exit closed the (visible) terminal window.
 function M.run(cmd, opts)
   opts = opts or {}
   local topts = config.options.terminal
@@ -83,6 +84,7 @@ function M.run(cmd, opts)
           M.last = nil
         end
         if code == 0 and topts.close_on_exit then
+          local visible = #vim.fn.win_findbuf(buf) > 0
           -- it may have been hidden and shown again in another window since it started
           for _, w in ipairs(vim.fn.win_findbuf(buf)) do
             if #vim.api.nvim_tabpage_list_wins(vim.api.nvim_win_get_tabpage(w)) > 1 then
@@ -91,6 +93,9 @@ function M.run(cmd, opts)
           end
           if vim.api.nvim_buf_is_valid(buf) then
             pcall(vim.api.nvim_buf_delete, buf, { force = true })
+          end
+          if visible and opts.on_close then
+            opts.on_close()
           end
         end
       end)
