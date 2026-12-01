@@ -65,7 +65,8 @@ local help_lines = {
   { "c", "create" },
   { "e", "edit lima.yaml" },
   { "i", "info" },
-  { "l", "host agent log" },
+  { "l", "console log" },
+  { "L", "host agent log" },
   { "n", "rename" },
   { "p", "toggle protect" },
   { "u", "use as default" },
@@ -357,6 +358,13 @@ local handlers = {
     end
     M.close()
     actions.logs(n)
+  end,
+  console_log = function(n)
+    if not n then
+      return
+    end
+    M.close()
+    actions.logs(n, "serial")
   end,
   rename = function(n)
     if n then

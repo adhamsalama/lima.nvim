@@ -55,7 +55,8 @@ DASHBOARD                                                *lima-dashboard*
 
   <CR>, x   shell           e   edit lima.yaml
   s         start           i   info
-  S         stop            l   host agent log
+  S         stop            l   console log
+                            L   host agent log
   r         restart         n   rename
   D         delete          p   toggle protect
   c         create          u   use as default
