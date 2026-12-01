@@ -46,31 +46,54 @@ function M.open_window(layout, opts)
   return vim.api.nvim_get_current_win(), buf
 end
 
---- Run `cmd` in a terminal window.
+--- The shell the user was last in, so the plugin can return to it (see dashboard.toggle).
+---@type integer?
+M.last = nil
+
+--- Show an existing terminal buffer again.
+function M.show(buf)
+  local topts = config.options.terminal
+  local win, placeholder = M.open_window(topts.layout, { width = topts.width, height = topts.height, size = topts.size })
+  vim.api.nvim_win_set_buf(win, buf)
+  pcall(vim.api.nvim_buf_delete, placeholder, { force = true })
+  vim.cmd.startinsert()
+end
+
+--- Run `cmd` in a terminal window. With `keep`, closing the window hides the terminal
+--- instead of deleting it, so it can be shown again.
 ---@param cmd string[]
----@param opts? { title?: string, cwd?: string, layout?: string }
+---@param opts? { title?: string, cwd?: string, layout?: string, keep?: boolean }
 function M.run(cmd, opts)
   opts = opts or {}
   local topts = config.options.terminal
-  local win, buf = M.open_window(opts.layout or topts.layout, {
+  local _, buf = M.open_window(opts.layout or topts.layout, {
     width = topts.width,
     height = topts.height,
     size = topts.size,
     title = opts.title,
   })
+  if opts.keep then
+    vim.bo[buf].bufhidden = "hide"
+  end
   local job_opts = {
     cwd = opts.cwd,
     on_exit = function(_, code)
-      if code == 0 and topts.close_on_exit then
-        vim.schedule(function()
-          if vim.api.nvim_win_is_valid(win) and #vim.api.nvim_tabpage_list_wins(0) > 1 then
-            pcall(vim.api.nvim_win_close, win, true)
+      vim.schedule(function()
+        if M.last == buf then
+          M.last = nil
+        end
+        if code == 0 and topts.close_on_exit then
+          -- it may have been hidden and shown again in another window since it started
+          for _, w in ipairs(vim.fn.win_findbuf(buf)) do
+            if #vim.api.nvim_tabpage_list_wins(vim.api.nvim_win_get_tabpage(w)) > 1 then
+              pcall(vim.api.nvim_win_close, w, true)
+            end
           end
           if vim.api.nvim_buf_is_valid(buf) then
             pcall(vim.api.nvim_buf_delete, buf, { force = true })
           end
-        end)
-      end
+        end
+      end)
     end,
   }
   local ok, err

@@ -417,7 +417,7 @@ end
 --- Open an interactive shell. Lima uses Neovim's cwd as workdir when it is mounted.
 function M.shell(name)
   M.pick(name, { use_default = true, prompt = "Shell into" }, function(n)
-    terminal.run(shell_cmd(n), { title = "lima:" .. n, cwd = vim.fn.getcwd() })
+    terminal.last = terminal.run(shell_cmd(n), { title = "lima:" .. n, cwd = vim.fn.getcwd(), keep = true })
   end)
 end
 

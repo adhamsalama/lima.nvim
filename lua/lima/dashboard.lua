@@ -424,6 +424,7 @@ function M.open()
     vim.api.nvim_set_current_win(state.win)
     return M.refresh()
   end
+  terminal.last = nil -- the dashboard is now the thing to return to
   M.set_hl()
   local dopts = config.options.dashboard
   local win, buf = terminal.open_window(dopts.layout, {
@@ -504,12 +505,21 @@ function M.open()
   M.refresh()
 end
 
+--- Show or hide the plugin, returning to whatever was last open: the dashboard, or the shell
+--- opened from it.
 function M.toggle()
   if is_open() then
-    M.close()
-  else
-    M.open()
+    return M.close()
   end
+  local shell = terminal.last
+  if shell and vim.api.nvim_buf_is_valid(shell) then
+    local win = vim.fn.bufwinid(shell)
+    if win ~= -1 then
+      return vim.api.nvim_win_close(win, false) -- hide; the shell keeps running
+    end
+    return terminal.show(shell)
+  end
+  M.open()
 end
 
 return M

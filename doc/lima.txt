@@ -65,8 +65,9 @@ DASHBOARD                                                *lima-dashboard*
   f         browse files    a   toggle autostart
   ?         help            q   close
 
-Closing the dashboard remembers your place: reopening it restores the
-cursor, scroll position and help list.
+:Lima toggle reopens whatever you were last on: the dashboard where you
+left it (cursor, scroll, help list), or the shell you opened from it, still
+running. Run it again to hide it.
 
 Highlight groups: LimaRunning, LimaStopped, LimaBroken, LimaPending,
 LimaHeader, LimaColumn, LimaName, LimaDefault, LimaKey.
