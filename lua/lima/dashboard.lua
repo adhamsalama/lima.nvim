@@ -103,7 +103,21 @@ function M.render()
   local cols = { "NAME", "STATUS", "VM", "ARCH", "CPUS", "MEMORY", "DISK", "SSH" }
   local data = {}
   local default = actions.default_name()
-  for _, inst in ipairs(state.instances) do
+  -- actions on instances `limactl list` doesn't show yet (create, clone) get a placeholder row
+  local instances, listed, extra = vim.list_slice(state.instances), {}, {}
+  for _, inst in ipairs(instances) do
+    listed[inst.name] = true
+  end
+  for name in pairs(actions.pending) do
+    if not listed[name] then
+      table.insert(extra, { name = name })
+    end
+  end
+  table.sort(extra, function(a, b)
+    return a.name < b.name
+  end)
+  vim.list_extend(instances, extra)
+  for _, inst in ipairs(instances) do
     local p = actions.pending[inst.name]
     -- structured boot progress from `limactl watch`, else the last log line of our own action
     local msg = watch.progress[inst.name] or (p and p.msg)

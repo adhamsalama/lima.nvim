@@ -23,6 +23,17 @@ local function changed()
 end
 M.changed = changed
 
+-- LimaUpdate for streamed action output, at most every 500ms: the dashboard shows the latest
+-- line, and picks up a new instance as soon as limactl has created it
+local progress_timer
+local function progress()
+  if progress_timer and progress_timer:is_active() then
+    return
+  end
+  progress_timer = progress_timer or vim.uv.new_timer()
+  progress_timer:start(500, 0, vim.schedule_wrap(changed))
+end
+
 --- Run a limactl action in the background, streaming output into lima://output.
 ---@param name string instance name
 ---@param label string e.g. "Starting"
@@ -45,6 +56,7 @@ local function exec(name, label, args, on_done, opts)
     end
     if M.pending[name] then
       M.pending[name].msg = msg
+      progress()
     end
   end)
   cli.run(args, { stdout = stream, stderr = stream, cwd = opts and opts.cwd }, function(res)
