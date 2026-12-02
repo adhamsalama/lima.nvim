@@ -33,7 +33,7 @@ Requires Neovim ≥ 0.10 and `limactl` in `$PATH`.
 | `:Lima shell [name]` | Interactive shell (uses Neovim's cwd when it's mounted) |
 | `:Lima exec {cmd}` | Run `{cmd}` in the default instance in a terminal |
 | `:Lima start/stop/restart [name]` | Async; `:Lima! stop` forces |
-| `:Lima create [template] [name]` | Create from a template (completes templates), file, or URL; the final dialog can start it, create only, customize CPUs/memory/disk, or mount your home. New VMs get no host mounts unless you pick "Mount home" (or set `create.mount_home = true`) |
+| `:Lima create [template] [name]` | Create from a template (completes templates), file, or URL; the final dialog can start it, create only, customize CPUs/memory/disk, mount your home, or copy a directory in. New VMs get no host mounts unless you pick "Mount home" (or set `create.mount_home = true`). "Copy a directory…" (default: Neovim's cwd) starts the VM and copies the directory to the guest's `~/<name>` with `limactl copy -r`: a writable copy whose changes stay in the VM, e.g. a repo for an AI agent to work on |
 | `:Lima delete [name]` | Delete (asks to confirm) |
 | `:Lima edit [name]` | Edit `lima.yaml`, validated on write |
 | `:Lima info [name]` | Full instance details (YAML) |

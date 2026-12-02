@@ -83,16 +83,14 @@ function M.expression(entries, existing)
   return ".mounts = " .. json
 end
 
---- Current mounts of an instance, from `limactl list --format json`.
+--- Current mounts of an instance.
 ---@param cb fun(mounts?: table[], err?: string)
 local function load(name, cb)
-  cli.run({ "list", "--format", "json", name }, {}, function(res)
-    local line = res.code == 0 and (res.stdout or ""):match("[^\n]+")
-    local ok, obj = pcall(vim.json.decode, line or "", { luanil = { object = true, array = true } })
-    if not ok or type(obj) ~= "table" or type(obj.config) ~= "table" then
-      return cb(nil, vim.trim(res.stderr or "") ~= "" and vim.trim(res.stderr) or "could not read the instance config")
+  cli.config(name, function(cfg, err)
+    if not cfg then
+      return cb(nil, err)
     end
-    cb(obj.config.mounts or {})
+    cb(cfg.mounts or {})
   end)
 end
 

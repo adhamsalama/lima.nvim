@@ -333,6 +333,28 @@ function M.create(template, name, opts)
   local function with_start(t, n)
     local resources = {} -- extra --cpus/--memory/--disk flags
     local mount_home = config.options.create.mount_home -- false: --mount-none
+    local copy_dir -- host directory to copy into the guest's home once it's running
+
+    -- `limactl copy` into the guest home's absolute path: an existing target dir gets
+    -- <home>/<basename> with both the scp and rsync backends
+    local function copy_in()
+      M.pending[n] = { label = "Preparing to copy into" } -- stay busy between start and copy
+      changed()
+      cli.config(n, function(cfg, err)
+        M.pending[n] = nil
+        changed()
+        local home = cfg and cfg.user and cfg.user.home
+        if not home or home == "" then
+          return notify(("Can't copy %s into %s: %s"):format(copy_dir, n, err or "unknown guest home"), vim.log.levels.ERROR)
+        end
+        local base = vim.fs.basename(copy_dir)
+        exec(n, ("Copying %s into"):format(base), { "copy", "-r", copy_dir, n .. ":" .. home }, function(ok)
+          if ok then
+            notify(("Copied %s to %s:~/%s"):format(copy_dir, n, base))
+          end
+        end)
+      end)
+    end
 
     local function run(start)
       local args = { start and "start" or "create", "--tty=false", "--name=" .. n }
@@ -341,7 +363,11 @@ function M.create(template, name, opts)
         table.insert(args, "--mount-none")
       end
       table.insert(args, template_arg(t))
-      exec(n, start and "Creating & starting" or "Creating", args)
+      exec(n, start and "Creating & starting" or "Creating", args, function(ok)
+        if ok and start and copy_dir then
+          copy_in()
+        end
+      end)
       if opts.on_start then
         opts.on_start(n)
       end
@@ -349,13 +375,22 @@ function M.create(template, name, opts)
 
     local function decide(allow_customize)
       local opt = config.options.create.start
-      local buttons = opt == "ask" and { "&Start", "&Create only" } or { "&Create" }
+      local buttons
+      if copy_dir then
+        buttons = { "&Start" } -- copying needs a running VM
+      else
+        buttons = opt == "ask" and { "&Start", "&Create only" } or { "&Create" }
+      end
       if allow_customize then
         table.insert(buttons, "C&ustomize resources…")
       end
       table.insert(buttons, mount_home and "No &mounts" or "Mount &home")
+      table.insert(buttons, "Cop&y a directory…")
       table.insert(buttons, "Ca&ncel")
       local summary = "\nMounts: " .. (mount_home and "the template's (usually your home, read-only)" or "none")
+      if copy_dir then
+        summary = summary .. ("\nCopy: %s → ~/%s (a copy: changes stay in the VM)"):format(copy_dir, vim.fs.basename(copy_dir))
+      end
       if #resources > 0 then
         summary = summary .. "\n" .. table.concat(resources, " ")
       end
@@ -369,6 +404,28 @@ function M.create(template, name, opts)
       elseif choice == "Mount &home" or choice == "No &mounts" then
         mount_home = not mount_home
         decide(allow_customize)
+      elseif choice == "Cop&y a directory…" then
+        vim.ui.input({
+          prompt = "Copy into the VM's home (blank = none): ",
+          default = copy_dir or vim.fn.getcwd(),
+          completion = "dir",
+        }, function(v)
+          if v == nil then
+            return decide(allow_customize) -- <Esc>: back to the dialog unchanged
+          end
+          v = vim.trim(v)
+          if v == "" then
+            copy_dir = nil
+          else
+            local dir = vim.fn.fnamemodify(vim.fn.expand(v), ":p"):gsub("/+$", "")
+            if vim.fn.isdirectory(dir) == 0 then
+              notify("Not a directory: " .. v, vim.log.levels.ERROR)
+            else
+              copy_dir = dir ~= "" and dir or "/"
+            end
+          end
+          decide(allow_customize)
+        end)
       elseif choice == "C&ustomize resources…" then
         M.ask_resources(function(flags)
           if flags then

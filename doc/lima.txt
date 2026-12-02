@@ -17,10 +17,15 @@ COMMANDS                                                        *:Lima*
 :Lima create [template] [name]  Create an instance from a template,
                                 file or URL. The dialog can start it,
                                 create only, customize CPUs, memory
-                                and disk, or mount your home. New
-                                instances get no host mounts unless
-                                you choose "Mount home" (default set
-                                by create.mount_home).
+                                and disk, mount your home, or copy a
+                                directory in. New instances get no
+                                host mounts unless you choose "Mount
+                                home" (default set by
+                                create.mount_home). "Copy a
+                                directory..." (default: the cwd)
+                                starts the VM and copies it to the
+                                guest's ~/<name> (limactl copy -r):
+                                writable, and changes stay in the VM.
 :Lima delete [name]             Delete an instance (confirms first).
 :Lima edit [name]               Edit lima.yaml; validated on write.
 :Lima info [name]               Show instance details as YAML.

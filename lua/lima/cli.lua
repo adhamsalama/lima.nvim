@@ -86,6 +86,20 @@ function M.list_sync()
   return store(parse_list(res.stdout))
 end
 
+--- An instance's full (filled-in) config, from `limactl list --format json NAME`.
+---@param cb fun(config?: table, err?: string)
+function M.config(name, cb)
+  M.run({ "list", "--format", "json", name }, {}, function(res)
+    local line = res.code == 0 and (res.stdout or ""):match("[^\n]+")
+    local ok, obj = pcall(vim.json.decode, line or "", { luanil = { object = true, array = true } })
+    if not ok or type(obj) ~= "table" or type(obj.config) ~= "table" then
+      local err = vim.trim(res.stderr or "")
+      return cb(nil, err ~= "" and err or "could not read the instance config")
+    end
+    cb(obj.config)
+  end)
+end
+
 local templates
 function M.templates_sync()
   if templates then
