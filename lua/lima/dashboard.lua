@@ -76,6 +76,7 @@ local help_lines = {
   { "C", "clone" },
   { "F", "factory reset" },
   { "f", "browse files" },
+  { "m", "edit mounts" },
   { "a", "toggle autostart at login" },
   { "R", "refresh" },
   { "q", "close" },
@@ -412,6 +413,11 @@ local handlers = {
     end
     M.close()
     require("lima.files").open(n)
+  end,
+  mounts = function(n)
+    if n then
+      require("lima.mounts").open(n)
+    end
   end,
   images = function()
     require("lima.images").open()

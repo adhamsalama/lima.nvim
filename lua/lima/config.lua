@@ -37,6 +37,7 @@ M.defaults = {
       clone = "C",
       factory_reset = "F",
       files = "f",
+      mounts = "m",
       autostart = "a",
       refresh = "R",
       help = "?",
@@ -56,6 +57,7 @@ M.defaults = {
   },
   create = {
     start = "ask", -- true | false | "ask": start the instance after creating it
+    mount_home = false, -- keep the template's mounts (usually ~); false creates with no mounts
   },
   statusline = {
     interval = 10000, -- ms between background refreshes

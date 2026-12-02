@@ -34,6 +34,11 @@ function M.files(name, path)
   require("lima.files").open(name, path)
 end
 
+--- Edit the host directories mounted into an instance
+function M.mounts(name)
+  require("lima.mounts").open(name)
+end
+
 function M.open()
   require("lima.dashboard").open()
 end

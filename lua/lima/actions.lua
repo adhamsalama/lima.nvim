@@ -332,10 +332,14 @@ function M.create(template, name, opts)
   opts = opts or {}
   local function with_start(t, n)
     local resources = {} -- extra --cpus/--memory/--disk flags
+    local mount_home = config.options.create.mount_home -- false: --mount-none
 
     local function run(start)
       local args = { start and "start" or "create", "--tty=false", "--name=" .. n }
       vim.list_extend(args, resources)
+      if not mount_home then
+        table.insert(args, "--mount-none")
+      end
       table.insert(args, template_arg(t))
       exec(n, start and "Creating & starting" or "Creating", args)
       if opts.on_start then
@@ -349,8 +353,12 @@ function M.create(template, name, opts)
       if allow_customize then
         table.insert(buttons, "C&ustomize resources…")
       end
+      table.insert(buttons, mount_home and "No &mounts" or "Mount &home")
       table.insert(buttons, "Ca&ncel")
-      local summary = #resources > 0 and ("\n" .. table.concat(resources, " ")) or ""
+      local summary = "\nMounts: " .. (mount_home and "the template's (usually your home, read-only)" or "none")
+      if #resources > 0 then
+        summary = summary .. "\n" .. table.concat(resources, " ")
+      end
       local choice = buttons[vim.fn.confirm(("Create %q from %s?%s"):format(n, t, summary), table.concat(buttons, "\n"), 1)]
       if choice == "&Start" then
         run(true)
@@ -358,6 +366,9 @@ function M.create(template, name, opts)
         run(false)
       elseif choice == "&Create" then
         run(opt and true or false)
+      elseif choice == "Mount &home" or choice == "No &mounts" then
+        mount_home = not mount_home
+        decide(allow_customize)
       elseif choice == "C&ustomize resources…" then
         M.ask_resources(function(flags)
           if flags then

@@ -63,6 +63,12 @@ subcommands.unprotect = {
   complete = subcommands.start.complete,
 }
 subcommands.resources = simple("resources")
+subcommands.mounts = {
+  run = function(args)
+    require("lima.mounts").open(args[1])
+  end,
+  complete = subcommands.start.complete,
+}
 subcommands.reset = {
   run = function(args)
     require("lima.actions").factory_reset(args[1])

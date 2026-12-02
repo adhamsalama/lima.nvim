@@ -16,8 +16,11 @@ COMMANDS                                                        *:Lima*
 :Lima restart [name]            Restart an instance.
 :Lima create [template] [name]  Create an instance from a template,
                                 file or URL. The dialog can start it,
-                                create only, or customize CPUs, memory
-                                and disk.
+                                create only, customize CPUs, memory
+                                and disk, or mount your home. New
+                                instances get no host mounts unless
+                                you choose "Mount home" (default set
+                                by create.mount_home).
 :Lima delete [name]             Delete an instance (confirms first).
 :Lima edit [name]               Edit lima.yaml; validated on write.
 :Lima info [name]               Show instance details as YAML.
@@ -29,6 +32,12 @@ COMMANDS                                                        *:Lima*
 :Lima rename [old] [new]        Rename a stopped instance.
 :Lima resources [name]          Change CPUs, memory and disk; offers a
                                 restart if the instance is running.
+:Lima mounts [name]             Edit the host directories mounted in
+                                the instance, one per line:
+                                  ro|rw <host path> [-> <guest path>]
+                                :w applies (limactl edit) and offers a
+                                restart if running; no lines removes
+                                all mounts. q closes.
 :Lima clone [name] [new]        Clone an instance.
 :Lima reset [name]              Factory reset (wipes the disk).
 :Lima autostart [name] [on|off] Start the instance at login; toggles
@@ -68,6 +77,7 @@ DASHBOARD                                                *lima-dashboard*
   I         cached images   M   change CPUs/memory/disk
   C         clone           F   factory reset
   f         browse files    a   toggle autostart
+  m         edit mounts
   ?         help            q   close
 
 :Lima toggle reopens whatever you were last on: the dashboard where you
@@ -103,7 +113,7 @@ CONFIGURATION                                               *lima-config*
     terminal = { layout = "float", size = 0.4, width = 0.85,
                  height = 0.8, close_on_exit = true },
     shell = { start = true, shell = nil },
-    create = { start = "ask" },
+    create = { start = "ask", mount_home = false },
     statusline = { interval = 10000, icon = "󰍛 " },
   })
 <
